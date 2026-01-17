@@ -56,14 +56,15 @@ DWORD WINAPI Logger() {
 DWORD WINAPI Looker() {
     while (true) {
         int count = 5;
-        if (_countof(lb.records) < 5) {
-            count = _countof(lb.records);
+        if (lb.index < 4) {
+            count = lb.index;
         }
 
         for (int i = 0; i < count; i++) {
-            std::cout << lb.records[_countof(lb.records) - 1 - i].message << lb.records[_countof(lb.records) - 1 - i].threadId << std::endl;
+            std::cout << lb.records[lb.index - i].message << lb.records[lb.index - i].threadId << std::endl;
         }
-        Sleep(1000);
+        Sleep(100);
+        system("cls");
     }
     return 0;
 }
