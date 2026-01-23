@@ -1,3 +1,2 @@
 ﻿  pr11_voroshilov.cpp
-C:\Users\st310-08\Desktop\voroshilov\pr11_voroshilov\pr11_voroshilov.cpp(34,19): warning C4244: аргумент: преобразование "time_t" в "unsigned int", возможна потеря данных
-  pr11_voroshilov.vcxproj -> C:\Users\st310-08\Desktop\voroshilov\pr11_voroshilov\x64\Debug\pr11_voroshilov.exe
+  pr11_voroshilov.vcxproj -> D:\ProgrammingAll\3kurs\sp11_voroshilov\x64\Debug\pr11_voroshilov.exe

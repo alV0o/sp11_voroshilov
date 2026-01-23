@@ -4,8 +4,6 @@
 #include <iostream>
 #include <Windows.h>
 #include <random>
-#include <string.h>
-#include <cstdlib>
 #define MAX_LOGS 1000
 #define MAX_TEXT 128
 #define MESSAGES "Первое соо", "Второе соо", "Третье соо", "Четвертое соо", "Пятое соо"
@@ -30,9 +28,11 @@ DWORD WINAPI Logger() {
         lr.threadId = GetCurrentThreadId();
         lr.priority = GetThreadPriority(GetCurrentThread());
 
+        std::random_device rd;   // non-deterministic generator
+        std::mt19937 gen(rd());
         std::string messages[] = { MESSAGES };
-        srand(time(NULL));
-        int index = rand() % 10;
+
+        int index = gen() % 10;
         if (index >= 5) {
             index = index / 2;
         }
@@ -40,11 +40,12 @@ DWORD WINAPI Logger() {
 
         lr.tick = GetTickCount();
 
+        if (lb.index >= 1000)
+            return 0;
+
         lb.records[lb.index] = lr;
         lb.index++;
                 
-        std::random_device rd;   // non-deterministic generator
-        std::mt19937 gen(rd());
         std::uniform_int_distribution<> dist(10, 100);
 
         Sleep(dist(gen));   
@@ -55,16 +56,17 @@ DWORD WINAPI Logger() {
 
 DWORD WINAPI Looker() {
     while (true) {
-        int count = 5;
-        if (lb.index < 4) {
-            count = lb.index;
-        }
 
-        for (int i = 0; i < count; i++) {
-            std::cout << lb.records[lb.index - i].message << lb.records[lb.index - i].threadId << std::endl;
+        if (lb.index >= 4) {
+
+            for (int i = lb.index - 1; i >= lb.index - 5; i--) {
+                std::cout << lb.records[i].message << "       " << lb.records[i].threadId << "         " << lb.records[i].priority <<"         " << lb.records[i].tick << std::endl;
+            }
         }
         Sleep(100);
         system("cls");
+        if (lb.index >= 1000)
+            return 0;
     }
     return 0;
 }
@@ -83,16 +85,21 @@ int main()
     hThreads[2] = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)Logger, NULL, NULL, &IDThreads[2]);
     hThreads[3] = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)Looker, NULL, NULL, &IDThreads[3]);
 
-    if (hThreads[0] == NULL || hThreads[1] == NULL || hThreads[2] == NULL)
+    if (hThreads[0] == NULL || hThreads[1] == NULL || hThreads[2] == NULL || hThreads[3] == NULL)
         return GetLastError();
 
-    SetThreadPriority(hThreads[0], THREAD_PRIORITY_LOWEST);
-    SetThreadPriority(hThreads[1], THREAD_PRIORITY_BELOW_NORMAL);
-    SetThreadPriority(hThreads[2], THREAD_PRIORITY_HIGHEST);
+    SetThreadPriority(hThreads[0], THREAD_PRIORITY_HIGHEST);
+    SetThreadPriority(hThreads[1], THREAD_PRIORITY_NORMAL);
+    SetThreadPriority(hThreads[2], THREAD_PRIORITY_BELOW_NORMAL);
     SetThreadPriority(hThreads[3], THREAD_PRIORITY_LOWEST);
 
     WaitForSingleObject(hThreads[0], INFINITE);
     WaitForSingleObject(hThreads[1], INFINITE);
     WaitForSingleObject(hThreads[2], INFINITE);
     WaitForSingleObject(hThreads[3], INFINITE);
+
+    CloseHandle(hThreads[0]);
+    CloseHandle(hThreads[1]);
+    CloseHandle(hThreads[2]);
+    CloseHandle(hThreads[3]);
 }
